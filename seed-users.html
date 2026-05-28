@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Seed Users - VERIFI</title>
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "sans-serif"]
+          },
+          colors: {
+            iosBlue: "#007AFF",
+            iosBg: "#F2F2F7",
+            iosText: "#1C1C1E",
+            iosMuted: "#8E8E93"
+          },
+          boxShadow: {
+            soft: "0 16px 40px rgba(0, 0, 0, 0.08)",
+            blueSoft: "0 16px 40px rgba(0, 122, 255, 0.22)"
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-slate-200 font-poppins text-iosText">
+
+  <main class="mx-auto flex min-h-screen max-w-[430px] items-center justify-center bg-iosBg px-6 py-8">
+
+    <section class="w-full rounded-[2rem] bg-white p-6 shadow-soft">
+
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-[2rem] bg-blue-50 text-3xl font-black text-iosBlue">
+          V
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-iosText">
+          Seed Users
+        </h1>
+
+        <p class="mt-2 text-sm leading-relaxed text-iosMuted">
+          Klik tombol di bawah untuk membuat atau memperbarui data akun Karyawan dan SPV ke Firestore.
+        </p>
+      </div>
+
+      <button
+        id="seedUsersBtn"
+        type="button"
+        class="w-full rounded-2xl bg-iosBlue px-5 py-4 text-center text-sm font-bold text-white shadow-blueSoft transition active:scale-[0.98]"
+      >
+        Buat Data Users
+      </button>
+
+      <div
+        id="resultBox"
+        class="mt-5 rounded-2xl bg-iosBg p-4 text-sm leading-relaxed text-iosMuted"
+      >
+        Belum ada proses. Klik tombol untuk mulai membuat data.
+      </div>
+
+      <div class="mt-5 rounded-2xl bg-blue-50 p-4">
+        <p class="text-xs font-bold text-iosBlue">
+          Data Karyawan:
+        </p>
+
+        <ul class="mt-2 space-y-1 text-xs font-medium text-blue-500">
+          <li>K001 — Zaky Ralf Mulya A</li>
+          <li>K002 — Aldo Ferdiansyah</li>
+          <li>K003 — Nazwa Fatia Ivanka</li>
+          <li>K004 — Aqshal Syauq Abdul</li>
+          <li>K005 — Andi Aryanto</li>
+          <li>K006 — Kamila Nurrisa</li>
+          <li>K007 — Chika Nur Padiah</li>
+        </ul>
+
+        <p class="mt-4 text-xs font-bold text-iosBlue">
+          Data SPV:
+        </p>
+
+        <ul class="mt-2 space-y-1 text-xs font-medium text-blue-500">
+          <li>S001 — Supervisor 1</li>
+          <li>S002 — Supervisor 2</li>
+        </ul>
+      </div>
+
+      <div class="mt-5 rounded-2xl bg-slate-50 p-4">
+        <p class="text-xs font-bold text-iosText">
+          Password default:
+        </p>
+
+        <p class="mt-1 text-xs font-semibold text-iosMuted">
+          Semua akun menggunakan password:
+          <span class="font-extrabold text-iosBlue">123456</span>
+        </p>
+      </div>
+
+      <a
+        href="./index.html"
+        class="mt-5 block text-center text-xs font-bold text-iosBlue"
+      >
+        Kembali ke Login
+      </a>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="./js/seedUsers.js"></script>
+
+</body>
+</html>

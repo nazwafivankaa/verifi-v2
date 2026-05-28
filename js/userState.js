@@ -1,9 +1,14 @@
 // js/userState.js
 // Menampilkan data user login dari localStorage ke halaman
+// Dibungkus IIFE agar variabel tidak bentrok.
 
-const currentUser = JSON.parse(localStorage.getItem("verifi_user"));
+(function () {
+  const loggedInUser = JSON.parse(localStorage.getItem("verifi_user"));
 
-if (currentUser) {
+  if (!loggedInUser) {
+    return;
+  }
+
   const nameElements = document.querySelectorAll("[data-user-name]");
   const employeeIdElements = document.querySelectorAll("[data-user-id]");
   const emailElements = document.querySelectorAll("[data-user-email]");
@@ -13,30 +18,33 @@ if (currentUser) {
   const avatarElements = document.querySelectorAll("[data-user-avatar]");
 
   nameElements.forEach((el) => {
-    el.textContent = currentUser.name || "-";
+    el.textContent = loggedInUser.name || "-";
   });
 
   employeeIdElements.forEach((el) => {
-    el.textContent = currentUser.employeeId || "-";
+    el.textContent = loggedInUser.employeeId || "-";
   });
 
   emailElements.forEach((el) => {
-    el.textContent = currentUser.email || "-";
+    el.textContent = loggedInUser.email || "-";
   });
 
   roleElements.forEach((el) => {
-    el.textContent = currentUser.role || "-";
+    el.textContent = loggedInUser.role || "-";
   });
 
   positionElements.forEach((el) => {
-    el.textContent = currentUser.position || "-";
+    el.textContent = loggedInUser.position || "-";
   });
 
   departmentElements.forEach((el) => {
-    el.textContent = currentUser.department || "-";
+    el.textContent = loggedInUser.department || "-";
   });
 
   avatarElements.forEach((el) => {
-    el.textContent = currentUser.avatar || currentUser.name?.charAt(0) || "U";
+    el.textContent =
+      loggedInUser.avatar ||
+      loggedInUser.name?.charAt(0).toUpperCase() ||
+      "U";
   });
-}
+})();

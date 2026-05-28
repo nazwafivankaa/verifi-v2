@@ -1,22 +1,105 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Seed Reports Test</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Seed Reports - VERIFI</title>
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "sans-serif"]
+          },
+          colors: {
+            iosBlue: "#007AFF",
+            iosBg: "#F2F2F7",
+            iosText: "#1C1C1E",
+            iosMuted: "#8E8E93"
+          },
+          boxShadow: {
+            soft: "0 16px 40px rgba(0, 0, 0, 0.08)",
+            blueSoft: "0 16px 40px rgba(0, 122, 255, 0.22)"
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <h1 style="color: blue; font-size: 40px;">
-    Seed Reports Muncul
-  </h1>
 
-  <button id="seedReportsBtn">
-    Buat Data Reports
-  </button>
+<body class="min-h-screen bg-slate-200 font-poppins text-iosText">
 
-  <div id="resultBox">
-    Belum ada proses.
-  </div>
+  <main class="mx-auto flex min-h-screen max-w-[430px] items-center justify-center bg-iosBg px-6 py-8">
 
+    <section class="w-full rounded-[2rem] bg-white p-6 shadow-soft">
+
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-[2rem] bg-blue-50 text-3xl font-black text-iosBlue">
+          V
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-iosText">
+          Seed Reports
+        </h1>
+
+        <p class="mt-2 text-sm leading-relaxed text-iosMuted">
+          Klik tombol di bawah untuk membuat collection <b>reports</b> dan mengisi data awal laporan VERIFI.
+        </p>
+      </div>
+
+      <button
+        id="seedReportsBtn"
+        type="button"
+        class="w-full rounded-2xl bg-iosBlue px-5 py-4 text-center text-sm font-bold text-white shadow-blueSoft transition active:scale-[0.98]"
+      >
+        Buat Data Reports
+      </button>
+
+      <div
+        id="resultBox"
+        class="mt-5 rounded-2xl bg-iosBg p-4 text-sm leading-relaxed text-iosMuted"
+      >
+        Belum ada proses. Klik tombol untuk mulai membuat data.
+      </div>
+
+      <div class="mt-5 rounded-2xl bg-blue-50 p-4">
+        <p class="text-xs font-bold text-iosBlue">
+          Data yang akan dibuat:
+        </p>
+
+        <ul class="mt-2 space-y-1 text-xs font-medium text-blue-500">
+          <li>R001 — Pengecekan Kelistrikan — REVISI</li>
+          <li>R002 — Maintenance Mesin CNC — PENDING</li>
+          <li>R003 — Laporan Produksi Harian — DISETUJUI</li>
+        </ul>
+      </div>
+
+      <a
+        href="./index.html"
+        class="mt-5 block text-center text-xs font-bold text-iosBlue"
+      >
+        Kembali ke Login
+      </a>
+
+    </section>
+
+  </main>
+
+  <!-- Script untuk membuat data reports ke Firestore -->
   <script type="module" src="./js/seedReports.js"></script>
+
 </body>
 </html>
