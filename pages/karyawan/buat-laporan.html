@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Buat Laporan - VERIFI</title>
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ["Poppins", "sans-serif"]
+          },
+          colors: {
+            iosBlue: "#007AFF",
+            iosBg: "#F2F2F7",
+            iosText: "#1C1C1E",
+            iosMuted: "#8E8E93"
+          },
+          boxShadow: {
+            soft: "0 16px 40px rgba(0, 0, 0, 0.08)",
+            blueSoft: "0 16px 40px rgba(0, 122, 255, 0.20)"
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body data-role="karyawan" class="min-h-screen bg-slate-200 font-poppins text-iosText">
+  <!-- Mobile Container -->
+  <main class="mx-auto min-h-screen max-w-[430px] bg-iosBg pb-28">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 border-b border-white/60 bg-white/80 px-5 pb-4 pt-5 backdrop-blur-2xl">
+      <div class="flex items-center justify-between">
+        <a
+          href="./dashboard.html"
+          class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-iosText active:scale-95"
+          aria-label="Kembali"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19 8 12l7-7" />
+          </svg>
+        </a>
+
+        <div class="text-center">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-iosBlue">
+            VERIFI
+          </p>
+          <h1 class="mt-1 text-lg font-extrabold tracking-tight">
+            Buat Laporan
+          </h1>
+        </div>
+
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-iosBlue text-sm font-bold text-white shadow-blueSoft">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <section class="space-y-5 px-5 pt-5">
+
+      <!-- User Info Card -->
+      <div class="rounded-[2rem] bg-white p-5 shadow-soft">
+        <div class="flex items-center gap-4">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-lg font-extrabold text-iosBlue">
+            A
+          </div>
+
+          <div>
+            <h2 class="text-base font-extrabold">
+              Andi Karyawan
+            </h2>
+            <p class="mt-1 text-xs font-semibold text-iosMuted">
+              K001 • Karyawan Produksi
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <form class="space-y-5 rounded-[2rem] bg-white p-5 shadow-soft">
+
+        <!-- Judul -->
+        <div>
+          <label for="judul" class="mb-2 block text-sm font-extrabold">
+            Judul Laporan
+          </label>
+
+          <div class="rounded-3xl bg-iosBg px-4 py-4">
+            <input
+              id="judul"
+              type="text"
+              placeholder="Contoh: Perbaikan Mesin CNC-01"
+              class="w-full bg-transparent text-sm font-semibold text-iosText outline-none placeholder:font-medium placeholder:text-iosMuted"
+            >
+          </div>
+        </div>
+
+        <!-- Tanggal -->
+        <div>
+          <label for="tanggal" class="mb-2 block text-sm font-extrabold">
+            Tanggal Pelaksanaan
+          </label>
+
+          <div class="rounded-3xl bg-iosBg px-4 py-4">
+            <input
+              id="tanggal"
+              type="date"
+              class="w-full bg-transparent text-sm font-semibold text-iosText outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Deskripsi -->
+        <div>
+          <label for="deskripsi" class="mb-2 block text-sm font-extrabold">
+            Deskripsi Pekerjaan
+          </label>
+
+          <div class="rounded-3xl bg-iosBg px-4 py-4">
+            <textarea
+              id="deskripsi"
+              rows="6"
+              placeholder="Tuliskan pekerjaan yang sudah dilakukan hari ini..."
+              class="w-full resize-none bg-transparent text-sm font-medium leading-relaxed text-iosText outline-none placeholder:text-iosMuted"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Upload File -->
+        <div>
+          <label class="mb-2 block text-sm font-extrabold">
+            Lampiran File
+          </label>
+
+          <label
+            for="fileUpload"
+            class="flex cursor-pointer flex-col items-center justify-center rounded-[1.75rem] border-2 border-dashed border-blue-100 bg-blue-50/60 px-5 py-7 text-center active:scale-[0.99]"
+          >
+            <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-iosBlue shadow-soft">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" />
+              </svg>
+            </div>
+
+            <h3 class="text-sm font-extrabold text-iosText">
+              Klik untuk upload file
+            </h3>
+
+            <p class="mt-1 text-xs leading-relaxed text-iosMuted">
+              Format JPG, PNG, atau PDF. Maksimal 5 file foto dan PDF 20MB.
+            </p>
+
+            <input
+              id="fileUpload"
+              type="file"
+              multiple
+              accept=".jpg,.jpeg,.png,.pdf"
+              class="hidden"
+            >
+          </label>
+        </div>
+
+      </form>
+
+      <!-- Tips Card -->
+      <div class="rounded-[1.75rem] bg-blue-50 p-4">
+        <div class="flex gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-iosBlue shadow-soft">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M12 14a4 4 0 1 0-4-4" />
+            </svg>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-extrabold text-iosBlue">
+              Tips laporan
+            </h4>
+            <p class="mt-1 text-xs leading-relaxed text-blue-500">
+              Gunakan judul yang jelas dan lampirkan foto pendukung agar proses verifikasi SPV lebih cepat.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          class="rounded-2xl bg-white px-5 py-4 text-sm font-extrabold text-iosBlue shadow-soft active:scale-[0.98]"
+        >
+          Simpan Draft
+        </button>
+
+        <button
+          type="button"
+          class="rounded-2xl bg-iosBlue px-5 py-4 text-sm font-extrabold text-white shadow-blueSoft active:scale-[0.98]"
+        >
+          Kirim Laporan
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/60 bg-white/85 px-5 pb-5 pt-3 backdrop-blur-2xl">
+      <div class="grid grid-cols-3 rounded-3xl bg-white p-2 shadow-soft">
+
+        <a href="./dashboard.html" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-xs font-extrabold text-iosMuted">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10.5Z" />
+            </svg>
+          </span>
+          Beranda
+        </a>
+
+        <a href="./buat-laporan.html" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-xs font-extrabold text-iosBlue">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blue-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          Buat
+        </a>
+
+        <a href="#" class="flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-xs font-extrabold text-iosMuted">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 21a7.5 7.5 0 0 1 15 0" />
+            </svg>
+          </span>
+          Profil
+        </a>
+
+      </div>
+    </nav>
+
+  </main>
+<script src="../../js/authGuard.js"></script>
+<script src="../../js/userState.js"></script>
+</body>
+</html>

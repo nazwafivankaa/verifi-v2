@@ -1,0 +1,49 @@
+/* 
+  app.css
+  Custom styling kecil saja.
+  Mayoritas desain tetap memakai Tailwind CSS.
+*/
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+}
+
+/* Smooth page transition */
+.page-enter {
+  animation: pageEnter 0.22s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* iOS style scrollbar minimal */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Active tab style */
+.tab-link.active {
+  color: #007AFF;
+}
+
+.tab-link.active .tab-icon {
+  background: rgba(0, 122, 255, 0.12);
+  color: #007AFF;
+}
