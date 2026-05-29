@@ -1,61 +1,57 @@
-// js/spvDetailVerifikasi.js
-// Menampilkan detail laporan SPV berdasarkan ID dari URL
-// Contoh URL: detail-verifikasi.html?id=R001
+// js/spvVerifikasi.js
+// Menampilkan laporan masuk untuk SPV secara realtime dari Firestore
+
+console.log("spvVerifikasi.js berhasil terpanggil");
+
+import { db } from "./firebase.js";
 
 import {
-  getReportById,
-  updateReportStatus
-} from "./reportService.js";
+  collection,
+  onSnapshot,
+  query
+} from "firebase/firestore";
 
 const currentUser = JSON.parse(localStorage.getItem("verifi_user"));
 
-const reportEmployeeNameEl = document.querySelector("#reportEmployeeName");
-const reportEmployeeMetaEl = document.querySelector("#reportEmployeeMeta");
-const reportStatusBadgeEl = document.querySelector("#reportStatusBadge");
-const reportStatusDescriptionEl = document.querySelector("#reportStatusDescription");
+const spvTotalIncomingEl = document.querySelector("#spvTotalIncoming");
+const spvPendingReportEl = document.querySelector("#spvPendingReport");
+const spvCompletedReportEl = document.querySelector("#spvCompletedReport");
+const spvPendingBadgeEl = document.querySelector("#spvPendingBadge");
+const spvReportListEl = document.querySelector("#spvReportList");
+const spvSearchInput = document.querySelector("#spvSearchInput");
+const filterButtons = document.querySelectorAll(".spv-filter-btn");
 
-const reportTitleEl = document.querySelector("#reportTitle");
-const reportDateEl = document.querySelector("#reportDate");
-const reportDescriptionEl = document.querySelector("#reportDescription");
+let allReports = [];
+let activeFilter = "ALL";
+let searchKeyword = "";
 
-const attachmentCountEl = document.querySelector("#attachmentCount");
-const attachmentListEl = document.querySelector("#attachmentList");
+function formatStatus(status) {
+  if (status === "PENDING") return "Pending";
+  if (status === "REVISI") return "Revisi";
+  if (status === "DISETUJUI") return "Disetujui";
+  if (status === "DRAFT") return "Draft";
 
-const approveBtn = document.querySelector("#approveReportBtn");
-const reviseLink = document.querySelector("#reviseReportLink");
-const alertBox = document.querySelector("#detailAlert");
-
-const params = new URLSearchParams(window.location.search);
-const reportId = params.get("id");
-
-let currentReport = null;
+  return status || "-";
+}
 
 function getStatusStyle(status) {
-  if (status === "DISETUJUI") {
-    return "bg-emerald-50 text-emerald-600";
-  }
-
   if (status === "PENDING") {
-    return "bg-blue-50 text-iosBlue";
+    return "bg-orange-50 text-orange-600";
   }
 
   if (status === "REVISI") {
-    return "bg-orange-50 text-orange-600";
+    return "bg-red-50 text-red-500";
+  }
+
+  if (status === "DISETUJUI") {
+    return "bg-emerald-50 text-emerald-600";
   }
 
   if (status === "DRAFT") {
     return "bg-slate-100 text-slate-500";
   }
 
-  return "bg-white/20 text-white";
-}
-
-function formatStatus(status) {
-  if (status === "DISETUJUI") return "Disetujui";
-  if (status === "PENDING") return "Pending";
-  if (status === "REVISI") return "Revisi";
-  if (status === "DRAFT") return "Draft";
-  return status || "-";
+  return "bg-slate-100 text-slate-500";
 }
 
 function formatDate(date) {
@@ -74,167 +70,221 @@ function formatDate(date) {
   });
 }
 
-function showAlert(message, type = "success") {
-  if (!alertBox) return;
+function getCreatedAtSeconds(report) {
+  if (!report.createdAt) return 0;
 
-  alertBox.classList.remove("hidden");
-  alertBox.textContent = message;
-
-  alertBox.className = "rounded-2xl px-4 py-3 text-sm font-semibold";
-
-  if (type === "success") {
-    alertBox.classList.add("bg-emerald-50", "text-emerald-600");
+  if (typeof report.createdAt.seconds === "number") {
+    return report.createdAt.seconds;
   }
 
-  if (type === "error") {
-    alertBox.classList.add("bg-red-50", "text-red-500");
+  return 0;
+}
+
+function escapeHTML(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function updateStats(reports) {
+  const visibleReports = reports.filter((report) => report.status !== "DRAFT");
+
+  const totalIncoming = visibleReports.length;
+  const pendingTotal = visibleReports.filter((report) => report.status === "PENDING").length;
+  const completedTotal = visibleReports.filter((report) => report.status === "DISETUJUI").length;
+
+  if (spvTotalIncomingEl) {
+    spvTotalIncomingEl.textContent = totalIncoming;
   }
 
-  if (type === "info") {
-    alertBox.classList.add("bg-blue-50", "text-blue-500");
+  if (spvPendingReportEl) {
+    spvPendingReportEl.textContent = pendingTotal;
+  }
+
+  if (spvCompletedReportEl) {
+    spvCompletedReportEl.textContent = completedTotal;
+  }
+
+  if (spvPendingBadgeEl) {
+    spvPendingBadgeEl.textContent = `${pendingTotal} Pending`;
   }
 }
 
-function renderAttachments(report) {
-  const attachments = report.attachments || [];
-  const fileCount = report.fileCount || attachments.length || 0;
+function getFilteredReports() {
+  let reports = allReports.filter((report) => report.status !== "DRAFT");
 
-  if (attachmentCountEl) {
-    attachmentCountEl.textContent = `${fileCount} file`;
+  if (activeFilter !== "ALL") {
+    reports = reports.filter((report) => report.status === activeFilter);
   }
 
-  if (!attachmentListEl) return;
+  if (searchKeyword) {
+    reports = reports.filter((report) => {
+      const title = String(report.title || "").toLowerCase();
+      const employeeName = String(report.employeeName || "").toLowerCase();
+      const employeeId = String(report.employeeId || "").toLowerCase();
+      const status = String(formatStatus(report.status) || "").toLowerCase();
 
-  if (!attachments.length) {
-    attachmentListEl.innerHTML = `
-      <div class="rounded-[1.5rem] bg-iosBg p-4 text-sm font-semibold text-iosMuted">
-        Tidak ada lampiran.
-      </div>
-    `;
+      return (
+        title.includes(searchKeyword) ||
+        employeeName.includes(searchKeyword) ||
+        employeeId.includes(searchKeyword) ||
+        status.includes(searchKeyword)
+      );
+    });
+  }
+
+  return reports;
+}
+
+function renderEmptyState(message = "Belum ada laporan masuk.") {
+  if (!spvReportListEl) return;
+
+  spvReportListEl.innerHTML = `
+    <div class="rounded-[1.75rem] bg-white p-5 text-center text-sm font-semibold text-iosMuted shadow-soft">
+      ${message}
+    </div>
+  `;
+}
+
+function renderReports() {
+  if (!spvReportListEl) return;
+
+  const reports = getFilteredReports();
+
+  if (reports.length === 0) {
+    renderEmptyState("Tidak ada laporan yang sesuai.");
     return;
   }
 
-  attachmentListEl.innerHTML = attachments.map((file) => {
-    const sizeInMb = file.size
-      ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
-      : "-";
+  spvReportListEl.innerHTML = reports.map((report) => {
+    const reportId = escapeHTML(report.id || report.reportId);
+    const title = escapeHTML(report.title || "Tanpa Judul");
+    const employeeName = escapeHTML(report.employeeName || "Karyawan");
+    const employeeId = escapeHTML(report.employeeId || "-");
+    const description = escapeHTML(report.description || "Tidak ada deskripsi.");
+    const date = escapeHTML(formatDate(report.date));
+    const statusText = escapeHTML(formatStatus(report.status));
+    const statusClass = getStatusStyle(report.status);
+    const fileCount = report.fileCount || report.attachments?.length || 0;
 
     return `
-      <div class="flex items-center justify-between rounded-[1.5rem] bg-iosBg p-4">
-        <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-iosBlue">
-            📎
-          </div>
+      <a
+        href="./detail-verifikasi.html?id=${reportId}"
+        class="block rounded-[1.75rem] bg-white p-5 shadow-soft active:scale-[0.98]"
+      >
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-iosMuted">
+              ${employeeName}
+            </p>
 
-          <div>
-            <h4 class="text-sm font-extrabold">
-              ${file.name || "Lampiran"}
+            <h4 class="mt-2 line-clamp-2 text-base font-extrabold leading-snug text-iosText">
+              ${title}
             </h4>
+
             <p class="mt-1 text-xs font-semibold text-iosMuted">
-              ${file.type || "File"} • ${sizeInMb}
+              ${employeeId} • ${date}
             </p>
           </div>
+
+          <span class="shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${statusClass}">
+            ${statusText}
+          </span>
         </div>
 
-        <span class="text-iosMuted">›</span>
-      </div>
+        <p class="line-clamp-2 text-sm leading-relaxed text-iosMuted">
+          ${description}
+        </p>
+
+        <div class="mt-4 flex items-center justify-between">
+          <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-iosBlue">
+            ${fileCount} Lampiran
+          </span>
+
+          <span class="text-xs font-extrabold text-iosBlue">
+            Lihat Detail →
+          </span>
+        </div>
+      </a>
     `;
   }).join("");
 }
 
-function renderReport(report) {
-  if (reportEmployeeNameEl) {
-    reportEmployeeNameEl.textContent = report.employeeName || "-";
-  }
+function setActiveFilterButton(status) {
+  filterButtons.forEach((button) => {
+    const buttonStatus = button.dataset.filterStatus;
 
-  if (reportEmployeeMetaEl) {
-    reportEmployeeMetaEl.textContent = `${report.employeeId || "-"} • Karyawan Produksi`;
-  }
+    button.classList.remove(
+      "bg-iosBlue",
+      "text-white",
+      "shadow-blueSoft",
+      "bg-white",
+      "text-iosMuted",
+      "shadow-soft"
+    );
 
-  if (reportStatusBadgeEl) {
-    reportStatusBadgeEl.textContent = formatStatus(report.status);
-    reportStatusBadgeEl.className = `rounded-full px-3 py-1 text-xs font-extrabold ${getStatusStyle(report.status)}`;
-  }
-
-  if (reportStatusDescriptionEl) {
-    if (report.status === "DISETUJUI") {
-      reportStatusDescriptionEl.textContent = "Laporan ini sudah disetujui oleh supervisor.";
-    } else if (report.status === "REVISI") {
-      reportStatusDescriptionEl.textContent = "Laporan ini sedang dalam status revisi dari supervisor.";
+    if (buttonStatus === status) {
+      button.classList.add("bg-iosBlue", "text-white", "shadow-blueSoft");
     } else {
-      reportStatusDescriptionEl.textContent = "Laporan ini menunggu keputusan verifikasi dari supervisor.";
+      button.classList.add("bg-white", "text-iosMuted", "shadow-soft");
     }
-  }
-
-  if (reportTitleEl) {
-    reportTitleEl.textContent = report.title || "-";
-  }
-
-  if (reportDateEl) {
-    reportDateEl.textContent = formatDate(report.date);
-  }
-
-  if (reportDescriptionEl) {
-    reportDescriptionEl.textContent = report.description || "-";
-  }
-
-  if (reviseLink) {
-    reviseLink.href = `./alasan-revisi.html?id=${report.id}`;
-  }
-
-  renderAttachments(report);
-
-  if (approveBtn && report.status === "DISETUJUI") {
-    approveBtn.disabled = true;
-    approveBtn.textContent = "Sudah Disetujui";
-    approveBtn.classList.add("opacity-70");
-  }
+  });
 }
 
-async function loadReportDetail() {
-  try {
-    if (!reportId) {
-      throw new Error("ID laporan tidak ditemukan di URL.");
+function listenReportsRealtime() {
+  if (!spvReportListEl) return;
+
+  renderEmptyState("Memuat laporan masuk...");
+
+  const reportsRef = collection(db, "reports");
+  const reportsQuery = query(reportsRef);
+
+  onSnapshot(
+    reportsQuery,
+    (snapshot) => {
+      allReports = snapshot.docs.map((docItem) => {
+        return {
+          id: docItem.id,
+          ...docItem.data()
+        };
+      });
+
+      allReports.sort((a, b) => {
+        return getCreatedAtSeconds(b) - getCreatedAtSeconds(a);
+      });
+
+      updateStats(allReports);
+      renderReports();
+
+      console.log("Data laporan realtime:", allReports);
+    },
+    (error) => {
+      console.error("Gagal membaca laporan realtime:", error);
+
+      renderEmptyState("Gagal memuat laporan dari database.");
     }
-
-    currentReport = await getReportById(reportId);
-    renderReport(currentReport);
-  } catch (error) {
-    console.error("Gagal memuat detail laporan:", error);
-    showAlert(error.message || "Gagal memuat detail laporan.", "error");
-  }
+  );
 }
 
-async function approveReport() {
-  if (!reportId) {
-    showAlert("ID laporan tidak ditemukan.", "error");
-    return;
-  }
-
-  try {
-    approveBtn.disabled = true;
-    approveBtn.textContent = "Menyetujui...";
-    approveBtn.classList.add("opacity-70");
-
-    await updateReportStatus(reportId, "DISETUJUI", "");
-
-    showAlert("Laporan berhasil disetujui.", "success");
-
-    setTimeout(() => {
-      window.location.href = "./verifikasi.html";
-    }, 1000);
-  } catch (error) {
-    console.error("Gagal menyetujui laporan:", error);
-    showAlert(error.message || "Gagal menyetujui laporan.", "error");
-
-    approveBtn.disabled = false;
-    approveBtn.textContent = "Setujui";
-    approveBtn.classList.remove("opacity-70");
-  }
+if (spvSearchInput) {
+  spvSearchInput.addEventListener("input", (event) => {
+    searchKeyword = event.target.value.trim().toLowerCase();
+    renderReports();
+  });
 }
 
-if (approveBtn) {
-  approveBtn.addEventListener("click", approveReport);
+if (filterButtons.length > 0) {
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activeFilter = button.dataset.filterStatus || "ALL";
+      setActiveFilterButton(activeFilter);
+      renderReports();
+    });
+  });
 }
 
-loadReportDetail();
+setActiveFilterButton(activeFilter);
+listenReportsRealtime();
