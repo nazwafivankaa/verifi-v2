@@ -6,6 +6,7 @@
 
   <title>Verifikasi SPV - VERIFI</title>
 
+  <!-- Google Font: Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -13,6 +14,7 @@
     rel="stylesheet"
   >
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <script>
@@ -38,7 +40,7 @@
   </script>
 </head>
 
-<body class="min-h-screen bg-slate-200 font-poppins text-iosText">
+<body data-role="spv" class="min-h-screen bg-slate-200 font-poppins text-iosText">
 
   <main class="mx-auto min-h-screen max-w-[430px] bg-iosBg pb-28">
 
@@ -55,7 +57,7 @@
         </div>
 
         <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-iosBlue text-sm font-bold text-white shadow-blueSoft">
-          B
+          <span data-user-avatar>S</span>
         </div>
       </div>
     </header>
@@ -70,11 +72,11 @@
         </p>
 
         <h2 class="mt-1 text-2xl font-extrabold">
-          Budi Supervisor
+          <span data-user-name>Supervisor 1</span>
         </h2>
 
         <p class="mt-1 text-xs font-medium text-white/75">
-          Supervisor Produksi
+          <span data-user-position>Supervisor Produksi</span>
         </p>
 
         <p class="mt-6 text-sm leading-relaxed text-white/85">
@@ -90,39 +92,53 @@
           </h3>
 
           <span class="text-xs font-bold text-iosMuted">
-            Hari ini
+            Realtime
           </span>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div class="rounded-3xl bg-white p-4 shadow-soft">
-            <p class="text-xs font-semibold text-iosMuted">Masuk</p>
-            <h4 class="mt-2 text-2xl font-extrabold">7</h4>
+            <p class="text-xs font-semibold text-iosMuted">
+              Masuk
+            </p>
+            <h4 id="spvTotalIncoming" class="mt-2 text-2xl font-extrabold">
+              0
+            </h4>
           </div>
 
           <div class="rounded-3xl bg-white p-4 shadow-soft">
-            <p class="text-xs font-semibold text-iosMuted">Pending</p>
-            <h4 class="mt-2 text-2xl font-extrabold text-orange-500">3</h4>
+            <p class="text-xs font-semibold text-iosMuted">
+              Pending
+            </p>
+            <h4 id="spvPendingReport" class="mt-2 text-2xl font-extrabold text-orange-500">
+              0
+            </h4>
           </div>
 
           <div class="rounded-3xl bg-white p-4 shadow-soft">
-            <p class="text-xs font-semibold text-iosMuted">Selesai</p>
-            <h4 class="mt-2 text-2xl font-extrabold text-emerald-500">4</h4>
+            <p class="text-xs font-semibold text-iosMuted">
+              Selesai
+            </p>
+            <h4 id="spvCompletedReport" class="mt-2 text-2xl font-extrabold text-emerald-500">
+              0
+            </h4>
           </div>
         </div>
       </section>
 
       <!-- Search -->
       <section>
-        <label class="mb-2 block text-sm font-extrabold">
+        <label for="spvSearchInput" class="mb-2 block text-sm font-extrabold">
           Cari Laporan
         </label>
 
         <div class="flex items-center gap-3 rounded-3xl bg-white px-4 py-4 shadow-soft">
           <span class="text-iosMuted">⌕</span>
+
           <input
+            id="spvSearchInput"
             type="search"
-            placeholder="Cari judul atau nama karyawan..."
+            placeholder="Cari judul, nama karyawan, atau status..."
             class="w-full bg-transparent text-sm font-medium outline-none placeholder:text-iosMuted"
           >
         </div>
@@ -135,16 +151,35 @@
         </h3>
 
         <div class="flex gap-2 overflow-x-auto">
-          <button class="shrink-0 rounded-full bg-iosBlue px-4 py-2 text-xs font-extrabold text-white shadow-blueSoft">
+          <button
+            type="button"
+            data-filter-status="ALL"
+            class="spv-filter-btn shrink-0 rounded-full bg-iosBlue px-4 py-2 text-xs font-extrabold text-white shadow-blueSoft"
+          >
             Semua
           </button>
-          <button class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft">
+
+          <button
+            type="button"
+            data-filter-status="PENDING"
+            class="spv-filter-btn shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft"
+          >
             Pending
           </button>
-          <button class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft">
+
+          <button
+            type="button"
+            data-filter-status="REVISI"
+            class="spv-filter-btn shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft"
+          >
             Revisi
           </button>
-          <button class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft">
+
+          <button
+            type="button"
+            data-filter-status="DISETUJUI"
+            class="spv-filter-btn shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-iosMuted shadow-soft"
+          >
             Disetujui
           </button>
         </div>
@@ -157,103 +192,18 @@
             Laporan Masuk
           </h3>
 
-          <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-orange-500">
-            3 Pending
+          <span
+            id="spvPendingBadge"
+            class="rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-orange-500"
+          >
+            0 Pending
           </span>
         </div>
 
-        <div class="space-y-3">
-
-          <a href="./detail-verifikasi.html" class="block rounded-[1.75rem] bg-white p-4 shadow-soft active:scale-[0.98]">
-            <div class="mb-3 flex items-start justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-extrabold">
-                  Maintenance Mesin CNC
-                </h4>
-                <p class="mt-1 text-xs font-semibold text-iosMuted">
-                  Andi Karyawan • 12 Jan 2026
-                </p>
-              </div>
-
-              <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-iosBlue">
-                Pending
-              </span>
-            </div>
-
-            <p class="text-xs leading-relaxed text-iosMuted">
-              Perawatan rutin mesin produksi dan pengecekan komponen utama.
-            </p>
-
-            <div class="mt-4 flex items-center justify-between">
-              <span class="text-xs font-bold text-iosMuted">
-                1 Lampiran
-              </span>
-              <span class="text-xs font-extrabold text-iosBlue">
-                Tinjau
-              </span>
-            </div>
-          </a>
-
-          <a href="./detail-verifikasi.html" class="block rounded-[1.75rem] bg-white p-4 shadow-soft active:scale-[0.98]">
-            <div class="mb-3 flex items-start justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-extrabold">
-                  Inspeksi Gudang Produksi
-                </h4>
-                <p class="mt-1 text-xs font-semibold text-iosMuted">
-                  Andi Karyawan • 12 Jan 2026
-                </p>
-              </div>
-
-              <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-iosBlue">
-                Pending
-              </span>
-            </div>
-
-            <p class="text-xs leading-relaxed text-iosMuted">
-              Pemeriksaan kebersihan area gudang dan stok bahan produksi.
-            </p>
-
-            <div class="mt-4 flex items-center justify-between">
-              <span class="text-xs font-bold text-iosMuted">
-                2 Lampiran
-              </span>
-              <span class="text-xs font-extrabold text-iosBlue">
-                Tinjau
-              </span>
-            </div>
-          </a>
-
-          <a href="./detail-verifikasi.html" class="block rounded-[1.75rem] bg-white p-4 shadow-soft active:scale-[0.98]">
-            <div class="mb-3 flex items-start justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-extrabold">
-                  Pemeriksaan Panel Listrik
-                </h4>
-                <p class="mt-1 text-xs font-semibold text-iosMuted">
-                  Andi Karyawan • 11 Jan 2026
-                </p>
-              </div>
-
-              <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-orange-500">
-                Revisi
-              </span>
-            </div>
-
-            <p class="text-xs leading-relaxed text-iosMuted">
-              Laporan sebelumnya dikembalikan karena bukti foto belum jelas.
-            </p>
-
-            <div class="mt-4 flex items-center justify-between">
-              <span class="text-xs font-bold text-iosMuted">
-                1 Lampiran
-              </span>
-              <span class="text-xs font-extrabold text-iosBlue">
-                Lihat
-              </span>
-            </div>
-          </a>
-
+        <div id="spvReportList" class="space-y-3">
+          <div class="rounded-[1.75rem] bg-white p-5 text-center text-sm font-semibold text-iosMuted shadow-soft">
+            Memuat laporan masuk...
+          </div>
         </div>
       </section>
 
@@ -288,7 +238,9 @@
     </nav>
 
   </main>
-<script src="../../js/authGuard.js"></script>
-<script src="../../js/userState.js"></script>
+
+  <script src="../../js/authGuard.js"></script>
+  <script src="../../js/userState.js"></script>
+  <script type="module" src="../../js/spvVerifikasi.js"></script>
 </body>
 </html>

@@ -47,8 +47,10 @@
     <header class="sticky top-0 z-30 border-b border-white/60 bg-white/80 px-5 pb-4 pt-5 backdrop-blur-2xl">
       <div class="flex items-center justify-between">
         <a
+          id="backToDetailLink"
           href="./detail-verifikasi.html"
           class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-iosText active:scale-95"
+          aria-label="Kembali"
         >
           ←
         </a>
@@ -63,13 +65,21 @@
         </div>
 
         <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-iosBlue text-sm font-bold text-white shadow-blueSoft">
-          B
+          <span data-user-avatar>S</span>
         </div>
       </div>
     </header>
 
     <!-- Content -->
     <section class="space-y-5 px-5 pt-5">
+
+      <!-- Alert -->
+      <div
+        id="revisionAlert"
+        class="hidden rounded-2xl px-4 py-3 text-sm font-semibold"
+      >
+        Alert
+      </div>
 
       <!-- Warning Card -->
       <section class="rounded-[2rem] bg-gradient-to-br from-red-500 to-orange-500 p-6 text-white shadow-redSoft">
@@ -79,12 +89,12 @@
               Revisi Laporan
             </p>
 
-            <h2 class="mt-1 text-2xl font-extrabold leading-tight">
-              Maintenance Mesin CNC
+            <h2 id="revisionReportTitle" class="mt-1 text-2xl font-extrabold leading-tight">
+              Memuat laporan...
             </h2>
 
-            <p class="mt-1 text-xs font-semibold text-white/75">
-              Andi Karyawan • 12 Januari 2026
+            <p id="revisionReportMeta" class="mt-1 text-xs font-semibold text-white/75">
+              Memuat data pelapor...
             </p>
           </div>
 
@@ -109,8 +119,8 @@
             <p class="text-xs font-semibold text-iosMuted">
               Judul
             </p>
-            <h4 class="mt-1 text-sm font-extrabold">
-              Maintenance Mesin CNC
+            <h4 id="summaryTitle" class="mt-1 text-sm font-extrabold">
+              -
             </h4>
           </div>
 
@@ -118,8 +128,8 @@
             <p class="text-xs font-semibold text-iosMuted">
               Pelapor
             </p>
-            <h4 class="mt-1 text-sm font-extrabold">
-              Andi Karyawan
+            <h4 id="summaryEmployee" class="mt-1 text-sm font-extrabold">
+              -
             </h4>
           </div>
 
@@ -127,8 +137,8 @@
             <p class="text-xs font-semibold text-iosMuted">
               Status Saat Ini
             </p>
-            <h4 class="mt-1 text-sm font-extrabold text-orange-500">
-              Pending
+            <h4 id="summaryStatus" class="mt-1 text-sm font-extrabold text-orange-500">
+              -
             </h4>
           </div>
         </div>
@@ -148,6 +158,7 @@
 
         <div class="rounded-[1.75rem] bg-iosBg px-4 py-4">
           <textarea
+            id="revisionNoteInput"
             rows="8"
             placeholder="Contoh: Foto kurang jelas, mohon lampirkan foto bagian mesin yang diperbaiki dengan pencahayaan lebih terang..."
             class="w-full resize-none bg-transparent text-sm font-medium leading-relaxed text-iosText outline-none placeholder:text-iosMuted"
@@ -162,19 +173,19 @@
         </h3>
 
         <div class="grid grid-cols-2 gap-3">
-          <button class="rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
+          <button type="button" data-reason="Foto kurang jelas, mohon lampirkan foto dengan pencahayaan lebih terang." class="quick-reason-btn rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
             Foto kurang jelas
           </button>
 
-          <button class="rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
+          <button type="button" data-reason="Deskripsi pekerjaan masih kurang lengkap, mohon tambahkan detail pekerjaan yang dilakukan." class="quick-reason-btn rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
             Deskripsi kurang lengkap
           </button>
 
-          <button class="rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
+          <button type="button" data-reason="Lampiran tidak sesuai dengan laporan, mohon unggah ulang lampiran yang relevan." class="quick-reason-btn rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
             Lampiran tidak sesuai
           </button>
 
-          <button class="rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
+          <button type="button" data-reason="Tanggal pelaksanaan perlu dicek kembali agar sesuai dengan pekerjaan yang dilaporkan." class="quick-reason-btn rounded-2xl bg-white px-4 py-3 text-left text-xs font-extrabold text-iosText shadow-soft active:scale-[0.98]">
             Tanggal perlu dicek
           </button>
         </div>
@@ -202,18 +213,20 @@
       <!-- Action Buttons -->
       <section class="grid grid-cols-2 gap-3">
         <a
+          id="cancelRevisionLink"
           href="./detail-verifikasi.html"
           class="rounded-2xl bg-white px-5 py-4 text-center text-sm font-extrabold text-iosBlue shadow-soft active:scale-[0.98]"
         >
           Batal
         </a>
 
-        <a
-          href="./verifikasi.html"
+        <button
+          id="submitRevisionBtn"
+          type="button"
           class="rounded-2xl bg-red-500 px-5 py-4 text-center text-sm font-extrabold text-white shadow-redSoft active:scale-[0.98]"
         >
           Kirim Revisi
-        </a>
+        </button>
       </section>
 
     </section>
@@ -247,7 +260,9 @@
     </nav>
 
   </main>
-<script src="../../js/authGuard.js"></script>
-<script src="../../js/userState.js"></script>
+
+  <script src="../../js/authGuard.js"></script>
+  <script src="../../js/userState.js"></script>
+  <script type="module" src="../../js/spvRevision.js"></script>
 </body>
 </html>
